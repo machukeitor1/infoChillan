@@ -44,9 +44,10 @@ class SismoViewModel(private val repository: SismoRepository) : ViewModel() {
     /**
      * Carga sismos del API y los filtra
      */
-    fun cargarSismos(manual: Boolean = false) {
+    fun cargarSismos(manual: Boolean = false, polling: Boolean = false) {
         val recarga = _estado.value is SismoState.Success
-        if (!recarga) {
+        // El polling nunca muestra Loading ni degrada el contenido existente
+        if (!recarga && !polling) {
             _estado.value = SismoState.Loading
         }
         _refrescando.value = manual && recarga
@@ -55,7 +56,7 @@ class SismoViewModel(private val repository: SismoRepository) : ViewModel() {
                 val resultado = repository.obtenerSismosCercanos(distanciaMaxima)
                 _estado.value = SismoState.Success(resultado.cercanos, resultado.total)
             } catch (e: Exception) {
-                _estado.value = SismoState.Error(e.message ?: "Error al cargar sismos")
+                if (!polling) _estado.value = SismoState.Error(e.message ?: "Error al cargar sismos")
             } finally {
                 _refrescando.value = false
             }
@@ -72,7 +73,7 @@ class SismoViewModel(private val repository: SismoRepository) : ViewModel() {
             while (isActive) {
                 delay(intervaloActualizacion)
                 if (isActive) {
-                    cargarSismos()
+                    cargarSismos(polling = true)
                 }
             }
         }

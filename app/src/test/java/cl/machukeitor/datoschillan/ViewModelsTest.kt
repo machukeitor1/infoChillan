@@ -27,6 +27,8 @@ import cl.machukeitor.datoschillan.viewmodel.CalidadAireViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -355,6 +357,77 @@ class ViewModelsTest {
         vm.cargarClima(manual = true)
         assertEquals(false, vm.refrescando.value)
         assertTrue(vm.estado.value is ClimaState.Success)
+    }
+
+    @Test
+    fun `sismos polling que falla desde Success conserva el Success`() {
+        var falla = false
+        val repo = SismoRepository(object : SismoApi {
+            override suspend fun getSismos(): List<Sismo> {
+                if (falla) throw RuntimeException("boom")
+                return listOf(sismo(sismoCercano))
+            }
+        })
+        val vm = SismoViewModel(repo)
+        assertTrue(vm.estado.value is SismoState.Success)
+        falla = true
+        vm.cargarSismos(polling = true)
+        assertTrue(vm.estado.value is SismoState.Success)
+        assertEquals(false, vm.refrescando.value)
+    }
+
+    @Test
+    fun `sismos polling desde Error nunca pasa por Loading`() {
+        var falla = true
+        val repo = SismoRepository(object : SismoApi {
+            override suspend fun getSismos(): List<Sismo> {
+                if (falla) throw RuntimeException("boom")
+                return listOf(sismo(sismoCercano))
+            }
+        })
+        val vm = SismoViewModel(repo)
+        val vistos = mutableListOf<SismoState>()
+        val job = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher())
+            .launch { vm.estado.toList(vistos) }
+        vm.cargarSismos(polling = true)
+        assertTrue(vm.estado.value is SismoState.Error)
+        falla = false
+        vm.cargarSismos(polling = true)
+        assertTrue(vm.estado.value is SismoState.Success)
+        job.cancel()
+        assertTrue(vistos.none { it is SismoState.Loading })
+    }
+
+    @Test
+    fun `clima polling que falla desde Success conserva el Success`() {
+        var falla = false
+        val vm = ClimaViewModel(repoClima {
+            if (falla) throw RuntimeException("boom")
+            respuestaClima()
+        })
+        assertTrue(vm.estado.value is ClimaState.Success)
+        falla = true
+        vm.cargarClima(polling = true)
+        assertTrue(vm.estado.value is ClimaState.Success)
+    }
+
+    @Test
+    fun `clima polling desde Error nunca pasa por Loading`() {
+        var falla = true
+        val vm = ClimaViewModel(repoClima {
+            if (falla) throw RuntimeException("boom")
+            respuestaClima()
+        })
+        val vistos = mutableListOf<ClimaState>()
+        val job = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher())
+            .launch { vm.estado.toList(vistos) }
+        vm.cargarClima(polling = true)
+        assertTrue(vm.estado.value is ClimaState.Error)
+        falla = false
+        vm.cargarClima(polling = true)
+        assertTrue(vm.estado.value is ClimaState.Success)
+        job.cancel()
+        assertTrue(vistos.none { it is ClimaState.Loading })
     }
 
     @Test

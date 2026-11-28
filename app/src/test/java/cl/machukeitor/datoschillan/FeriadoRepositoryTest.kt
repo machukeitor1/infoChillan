@@ -16,7 +16,7 @@ class FeriadoRepositoryTest {
 
     private val pedidos = mutableListOf<Int>()
 
-    private fun dto(date: String, title: String, extra: String? = "Civil") =
+    private fun dto(date: String?, title: String?, extra: String? = "Civil") =
         FeriadoDto(date, title, extra)
 
     private fun repo(datos: Map<Int, List<FeriadoDto>>) = FeriadoRepository(object : FeriadoApi {
@@ -89,5 +89,16 @@ class FeriadoRepositoryTest {
         val datos = listOf(dto("xx", "Roto"), dto("2026-12-25", "Navidad"))
         val r = repo(mapOf(2026 to datos)).proximoFeriado(LocalDate.of(2026, 12, 1))!!
         assertEquals("Navidad", r.feriado.nombre)
+    }
+
+    @Test
+    fun `ignora entradas con fecha o titulo nulos`() = runBlocking {
+        val datos = listOf(
+            dto("2026-12-01", null),
+            dto(null, "Sin fecha"),
+            dto("2026-12-08", "Inmaculada Concepción")
+        )
+        val r = repo(mapOf(2026 to datos)).proximoFeriado(LocalDate.of(2026, 11, 28))!!
+        assertEquals("Inmaculada Concepción", r.feriado.nombre)
     }
 }

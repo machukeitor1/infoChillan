@@ -25,7 +25,11 @@
     <string name="inicio_indicadores">Indicadores</string>
     <string name="feriado_hoy">hoy</string>
     <string name="inicio_hoy">Hoy</string>
-    <string name="feriado_en_dias">en %1$d días</string>
+    <string name="feriado_manana">mañana</string>
+    <plurals name="feriado_en_dias">
+        <item quantity="one">en %1$d día</item>
+        <item quantity="other">en %1$d días</item>
+    </plurals>
     <string name="inicio_sin_datos">Sin datos</string>
     <string name="inicio_error_tarjeta">No se pudo cargar</string>
     <string name="inicio_uf">UF</string>
@@ -35,7 +39,10 @@
     <string name="aire_empresa">Empresa: %1$s</string>
     <string name="aire_red">Red: %1$s</string>
     <string name="aire_icap">ICAP: %1$d</string>
-    <string name="farmacias_conteo">%1$d farmacias de turno hoy</string>
+    <plurals name="farmacias_conteo">
+        <item quantity="one">%1$d farmacia de turno hoy</item>
+        <item quantity="other">%1$d farmacias de turno hoy</item>
+    </plurals>
     <string name="farmacias_horario">Horario: %1$s–%2$s</string>
     <string name="farmacias_telefono">Tel: %1$s</string>
     <string name="farmacias_llamar">Llamar</string>

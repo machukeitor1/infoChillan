@@ -35,9 +35,10 @@ class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
         cargarClima()
     }
 
-    fun cargarClima(manual: Boolean = false) {
+    fun cargarClima(manual: Boolean = false, polling: Boolean = false) {
         val recarga = _estado.value is ClimaState.Success
-        if (!recarga) {
+        // El polling nunca muestra Loading ni degrada el contenido existente
+        if (!recarga && !polling) {
             _estado.value = ClimaState.Loading
         }
         _refrescando.value = manual && recarga
@@ -46,7 +47,7 @@ class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
                 val clima = repository.obtenerClimaChillan()
                 _estado.value = ClimaState.Success(clima)
             } catch (e: Exception) {
-                _estado.value = ClimaState.Error(e.message ?: "Error al cargar clima")
+                if (!polling) _estado.value = ClimaState.Error(e.message ?: "Error al cargar clima")
             } finally {
                 _refrescando.value = false
             }
@@ -63,7 +64,7 @@ class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
             while (isActive) {
                 delay(intervaloActualizacion)
                 if (isActive) {
-                    cargarClima()
+                    cargarClima(polling = true)
                 }
             }
         }
