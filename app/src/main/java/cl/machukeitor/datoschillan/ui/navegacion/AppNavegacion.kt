@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import cl.machukeitor.datoschillan.ui.aire.AireScreen
 import cl.machukeitor.datoschillan.ui.farmacias.FarmaciasScreen
 import cl.machukeitor.datoschillan.ui.inicio.InicioScreen
+import cl.machukeitor.datoschillan.ui.sismos.SismosScreen
 import cl.machukeitor.datoschillan.ui.theme.Gradientes
 import cl.machukeitor.datoschillan.ui.theme.LocalEsTemaOscuro
 
@@ -74,6 +75,8 @@ fun AppNavegacion() {
                         AireScreen()
                     } else if (destino == Destino.FARMACIAS) {
                         FarmaciasScreen()
+                    } else if (destino == Destino.SISMOS) {
+                        SismosScreen()
                     } else {
                         // Marcador hasta que cada pantalla se migre a Compose
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -45,5 +45,12 @@
     <string name="farmacias_sin_telefono">Sin teléfono</string>
     <string name="farmacias_mapa">Mapa</string>
     <string name="farmacias_vacio">No hay farmacias de turno hoy en Chillán</string>
+    <string name="sismos_encabezado">%1$d de %2$d sismos a &lt;100 km de Chillán</string>
+    <string name="sismos_ninguno">Ningún sismo cercano hoy</string>
+    <string name="sismos_ninguno_detalle">%1$d sismos registrados en el país, ninguno a &lt;100 km de Chillán</string>
+    <string name="sismos_distancia">%1$s km de Chillán</string>
+    <string name="sismos_ubicacion">Ubicación: %1$s</string>
+    <string name="sismos_profundidad">Profundidad: %1$d km</string>
+    <string name="sismos_magnitud">Mag</string>
 </resources>
 

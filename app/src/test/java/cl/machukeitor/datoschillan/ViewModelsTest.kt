@@ -2,6 +2,11 @@ package cl.machukeitor.datoschillan
 
 import cl.machukeitor.datoschillan.api.FarmaciaApi
 import cl.machukeitor.datoschillan.api.SincaApi
+import cl.machukeitor.datoschillan.api.SismoApi
+import cl.machukeitor.datoschillan.data.repository.SismoRepository
+import cl.machukeitor.datoschillan.model.Sismo
+import cl.machukeitor.datoschillan.viewmodel.SismoState
+import cl.machukeitor.datoschillan.viewmodel.SismoViewModel
 import cl.machukeitor.datoschillan.data.repository.FarmaciaRepository
 import cl.machukeitor.datoschillan.model.Farmacia
 import cl.machukeitor.datoschillan.ui.formato.capitalizarPalabras
@@ -194,6 +199,75 @@ class ViewModelsTest {
         falla = false
         gate?.complete(Unit)
         assertEquals(false, vm.refrescando.value)
+    }
+
+    private fun sismo(ref: String, mag: String = "3.5") = Sismo(
+        fecha = "2026-11-28 10:00:00", profundidad = "30", magnitud = mag,
+        refGeografica = ref, fechaUpdate = ""
+    )
+
+    private val sismoCercano = "5 km al S de Chillán"
+    private val sismoLejano = "61 km al O de Mina La Escondida"
+
+    @Test
+    fun `sismos expone cercanos y total`() {
+        val repo = SismoRepository(object : SismoApi {
+            override suspend fun getSismos(): List<Sismo> =
+                listOf(sismo(sismoCercano), sismo(sismoLejano), sismo(sismoLejano, "2.0"))
+        })
+        val vm = SismoViewModel(repo)
+        val estado = vm.estado.value
+        assertTrue(estado is SismoState.Success)
+        estado as SismoState.Success
+        assertEquals(1, estado.sismosCercanos.size)
+        assertEquals(3, estado.total)
+    }
+
+    @Test
+    fun `sismos refrescando solo en recarga manual y no en polling`() {
+        var gate: CompletableDeferred<Unit>? = null
+        val repo = SismoRepository(object : SismoApi {
+            override suspend fun getSismos(): List<Sismo> {
+                gate?.await()
+                return listOf(sismo(sismoCercano))
+            }
+        })
+        val vm = SismoViewModel(repo)
+        assertTrue(vm.estado.value is SismoState.Success)
+        assertEquals(false, vm.refrescando.value)
+
+        // recarga estilo polling: no debe mostrar el spinner
+        gate = CompletableDeferred()
+        vm.cargarSismos()
+        assertEquals(false, vm.refrescando.value)
+        assertTrue(vm.estado.value is SismoState.Success)
+        gate.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+
+        // pull manual
+        gate = CompletableDeferred()
+        vm.cargarSismos(manual = true)
+        assertEquals(true, vm.refrescando.value)
+        assertTrue(vm.estado.value is SismoState.Success)
+        gate.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+    }
+
+    @Test
+    fun `sismos reintento desde Error no marca refrescando`() {
+        var falla = true
+        val repo = SismoRepository(object : SismoApi {
+            override suspend fun getSismos(): List<Sismo> {
+                if (falla) throw RuntimeException("boom")
+                return emptyList()
+            }
+        })
+        val vm = SismoViewModel(repo)
+        assertTrue(vm.estado.value is SismoState.Error)
+        falla = false
+        vm.cargarSismos(manual = true)
+        assertEquals(false, vm.refrescando.value)
+        assertTrue(vm.estado.value is SismoState.Success)
     }
 
     @Test

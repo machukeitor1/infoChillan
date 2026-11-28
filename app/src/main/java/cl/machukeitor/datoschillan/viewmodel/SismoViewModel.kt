@@ -1,13 +1,14 @@
 package cl.machukeitor.datoschillan.viewmodel
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.machukeitor.datoschillan.data.repository.SismoRepository
 import cl.machukeitor.datoschillan.model.Sismo
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -19,8 +20,13 @@ sealed class SismoState {
 
 class SismoViewModel(private val repository: SismoRepository) : ViewModel() {
 
-    private val _state = MutableLiveData<SismoState>()
-    val state: LiveData<SismoState> = _state
+    private val _estado = MutableStateFlow<SismoState>(SismoState.Loading)
+    val estado: StateFlow<SismoState> = _estado.asStateFlow()
+
+    private val _refrescando = MutableStateFlow(false)
+
+    /** True solo durante un pull-to-refresh del usuario; el polling no lo activa. */
+    val refrescando: StateFlow<Boolean> = _refrescando.asStateFlow()
 
     // Distancia máxima desde Chillán (en km, CALCULADA CON HAVERSINE)
     private val distanciaMaxima = 100
@@ -38,23 +44,27 @@ class SismoViewModel(private val repository: SismoRepository) : ViewModel() {
     /**
      * Carga sismos del API y los filtra
      */
-    fun cargarSismos() {
-        if (_state.value !is SismoState.Success) {
-            _state.value = SismoState.Loading
+    fun cargarSismos(manual: Boolean = false) {
+        val recarga = _estado.value is SismoState.Success
+        if (!recarga) {
+            _estado.value = SismoState.Loading
         }
+        _refrescando.value = manual && recarga
         viewModelScope.launch {
             try {
                 val resultado = repository.obtenerSismosCercanos(distanciaMaxima)
-                _state.value = SismoState.Success(resultado.cercanos, resultado.total)
+                _estado.value = SismoState.Success(resultado.cercanos, resultado.total)
             } catch (e: Exception) {
-                _state.value = SismoState.Error(e.message ?: "Error al cargar sismos")
+                _estado.value = SismoState.Error(e.message ?: "Error al cargar sismos")
+            } finally {
+                _refrescando.value = false
             }
         }
     }
 
     /**
      * Inicia polling automático.
-     * Debe llamarse desde onResume del Fragment: se pausa cuando no está visible.
+     * Debe llamarse desde la visibilidad de la pestaña: se pausa cuando no está visible.
      */
     fun iniciarPolling() {
         pollingJob?.cancel()
@@ -69,7 +79,7 @@ class SismoViewModel(private val repository: SismoRepository) : ViewModel() {
     }
 
     /**
-     * Detiene el polling (llamar desde onPause del Fragment)
+     * Detiene el polling (llamar desde la pausa de la pestaña)
      */
     fun detenerPolling() {
         pollingJob?.cancel()
