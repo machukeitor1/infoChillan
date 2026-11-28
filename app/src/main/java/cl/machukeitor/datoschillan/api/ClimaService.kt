@@ -14,7 +14,9 @@ interface ClimaApi {
     suspend fun getClimaChillan(
         @Query("latitude") lat: Double = -36.6063,
         @Query("longitude") lng: Double = -72.1030,
-        @Query("current") current: String = "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,apparent_temperature,precipitation,pressure_msl,wind_direction_10m",
+        @Query("current") current: String = "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,apparent_temperature,precipitation,pressure_msl,wind_direction_10m,uv_index,is_day",
+        @Query("daily") daily: String = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max",
+        @Query("forecast_days") dias: Int = 7,
         @Query("timezone") timezone: String = "auto",
         @Query("language") language: String = "es"
     ): ClimaResponse

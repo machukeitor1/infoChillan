@@ -1,6 +1,7 @@
 package cl.machukeitor.datoschillan.model
 
 import com.google.gson.annotations.SerializedName
+import java.time.LocalDate
 
 /**
  * Respuesta de Open-Meteo API para clima actual
@@ -9,7 +10,36 @@ data class ClimaResponse(
     @SerializedName("current")
     val current: ClimaActual?,
     @SerializedName("timezone")
-    val timezone: String?
+    val timezone: String?,
+    @SerializedName("daily")
+    val diario: Diario? = null
+)
+
+/**
+ * Pronóstico diario de Open-Meteo (listas paralelas por día)
+ */
+data class Diario(
+    @SerializedName("time")
+    val fechas: List<String>?,
+    @SerializedName("weather_code")
+    val codigos: List<Int?>?,
+    @SerializedName("temperature_2m_max")
+    val maximas: List<Double?>?,
+    @SerializedName("temperature_2m_min")
+    val minimas: List<Double?>?,
+    @SerializedName("precipitation_probability_max")
+    val probLluvia: List<Int?>?,
+    @SerializedName("uv_index_max")
+    val uvMax: List<Double?>?
+)
+
+data class PronosticoDia(
+    val fecha: LocalDate,
+    val codigo: Int,
+    val maxima: Double,
+    val minima: Double,
+    val probLluvia: Int?,
+    val uvMax: Double?
 )
 
 /**
@@ -41,7 +71,13 @@ data class ClimaActual(
     val direccionViento: Int?,
 
     @SerializedName("time")
-    val tiempo: String
+    val tiempo: String,
+
+    @SerializedName("uv_index")
+    val uv: Double? = null,
+
+    @SerializedName("is_day")
+    val esDia: Int? = null
 ) {
     fun obtenerDescripcion(): String = when (codigoClima) {
         0 -> "Cielo despejado"
@@ -133,5 +169,8 @@ data class Clima(
     val direccionVientoTexto: String,
     val recomendacion: String,
     val hora: String,
-    val diaNoche: String
+    val diaNoche: String,
+    val uv: Double? = null,
+    val esDeDia: Boolean = true,
+    val pronostico: List<PronosticoDia> = emptyList()
 )
