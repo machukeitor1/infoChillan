@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MultiDatosChillan" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="colorPrimary">#1B6CA8</item>
-        <item name="colorPrimaryVariant">#144F7D</item>
-        <item name="colorSecondary">#03A9F4</item>
-        <item name="colorSecondaryVariant">#03A9F4</item>
-        <item name="colorError">#DC2626</item>
-        <item name="android:colorBackground">#F0F4F8</item>
-    </style>
+    <!-- Los colores los define Compose (ui/theme); aquí solo el tema base de la ventana. -->
+    <style name="Theme.MultiDatosChillan" parent="Theme.Material3.DayNight.NoActionBar" />
 </resources>

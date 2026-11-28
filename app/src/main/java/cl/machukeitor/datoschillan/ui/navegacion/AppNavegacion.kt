@@ -1,0 +1,68 @@
+package cl.machukeitor.datoschillan.ui.navegacion
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import cl.machukeitor.datoschillan.ui.theme.Gradientes
+
+@Composable
+fun AppNavegacion() {
+    val navController = rememberNavController()
+    val entradaActual by navController.currentBackStackEntryAsState()
+    val jerarquia = entradaActual?.destination?.hierarchy
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Destino.values().forEach { destino ->
+                    NavigationBarItem(
+                        selected = jerarquia?.any { it.route == destino.ruta } == true,
+                        onClick = {
+                            navController.navigate(destino.ruta) {
+                                popUpTo(Destino.INICIO.ruta) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(destino.icono, contentDescription = null) },
+                        label = { Text(stringResource(destino.etiqueta)) }
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = Destino.INICIO.ruta,
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Gradientes.fondoPantalla())
+                .padding(padding)
+        ) {
+            Destino.values().forEach { destino ->
+                composable(destino.ruta) {
+                    // Marcador hasta que cada pantalla se migre a Compose
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(destino.etiqueta))
+                    }
+                }
+            }
+        }
+    }
+}
