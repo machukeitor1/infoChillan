@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import cl.machukeitor.datoschillan.viewmodel.ClimaViewModel
 import cl.machukeitor.datoschillan.viewmodel.FarmaciaViewModel
 import cl.machukeitor.datoschillan.viewmodel.CalidadAireViewModel
+import cl.machukeitor.datoschillan.viewmodel.InicioViewModel
 import cl.machukeitor.datoschillan.viewmodel.SismoViewModel
 
 class ViewModelFactory : ViewModelProvider.Factory {
@@ -22,6 +23,14 @@ class ViewModelFactory : ViewModelProvider.Factory {
 
         modelClass.isAssignableFrom(ClimaViewModel::class.java) ->
             ClimaViewModel(ServiceLocator.climaRepository)
+
+        modelClass.isAssignableFrom(InicioViewModel::class.java) ->
+            InicioViewModel(
+                ServiceLocator.climaRepository,
+                ServiceLocator.sincaRepository,
+                ServiceLocator.feriadoRepository,
+                ServiceLocator.indicadoresRepository
+            )
 
         else -> throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     } as T

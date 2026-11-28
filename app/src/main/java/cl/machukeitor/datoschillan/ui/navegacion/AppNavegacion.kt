@@ -21,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import cl.machukeitor.datoschillan.ui.inicio.InicioScreen
 import cl.machukeitor.datoschillan.ui.theme.Gradientes
 import cl.machukeitor.datoschillan.ui.theme.LocalEsTemaOscuro
 
@@ -29,6 +30,14 @@ fun AppNavegacion() {
     val navController = rememberNavController()
     val entradaActual by navController.currentBackStackEntryAsState()
     val jerarquia = entradaActual?.destination?.hierarchy
+
+    val irA: (Destino) -> Unit = { destino ->
+        navController.navigate(destino.ruta) {
+            popUpTo(Destino.INICIO.ruta) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -39,13 +48,7 @@ fun AppNavegacion() {
                 Destino.values().forEach { destino ->
                     NavigationBarItem(
                         selected = jerarquia?.any { it.route == destino.ruta } == true,
-                        onClick = {
-                            navController.navigate(destino.ruta) {
-                                popUpTo(Destino.INICIO.ruta) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { irA(destino) },
                         icon = { Icon(destino.icono, contentDescription = null) },
                         label = { Text(stringResource(destino.etiqueta)) }
                     )
@@ -63,9 +66,13 @@ fun AppNavegacion() {
         ) {
             Destino.values().forEach { destino ->
                 composable(destino.ruta) {
-                    // Marcador hasta que cada pantalla se migre a Compose
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(stringResource(destino.etiqueta))
+                    if (destino == Destino.INICIO) {
+                        InicioScreen(onIrAAire = { irA(Destino.AIRE) })
+                    } else {
+                        // Marcador hasta que cada pantalla se migre a Compose
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(stringResource(destino.etiqueta))
+                        }
                     }
                 }
             }

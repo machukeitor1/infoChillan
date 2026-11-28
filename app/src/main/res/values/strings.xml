@@ -18,5 +18,21 @@
     <string name="uv_extremo">Extremo</string>
     <string name="actualizado_hace">Actualizado %1$s</string>
     <string name="maxima_minima">Máx %1$d° · Mín %2$d°</string>
+    <string name="saludo_manana">Buenos días, Chillán</string>
+    <string name="saludo_tarde">Buenas tardes, Chillán</string>
+    <string name="saludo_noche">Buenas noches, Chillán</string>
+    <string name="inicio_uv">UV</string>
+    <string name="inicio_aire">Aire</string>
+    <string name="inicio_siete_dias">7 días</string>
+    <string name="inicio_feriado">Próximo feriado</string>
+    <string name="inicio_indicadores">Indicadores</string>
+    <string name="feriado_hoy">hoy</string>
+    <string name="inicio_hoy">Hoy</string>
+    <string name="feriado_en_dias">en %1$d días</string>
+    <string name="inicio_sin_datos">Sin datos</string>
+    <string name="inicio_error_tarjeta">No se pudo cargar</string>
+    <string name="inicio_uf">UF</string>
+    <string name="inicio_dolar">Dólar</string>
+    <string name="inicio_utm">UTM</string>
 </resources>
 
