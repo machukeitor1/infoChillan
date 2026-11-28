@@ -21,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import cl.machukeitor.datoschillan.ui.aire.AireScreen
 import cl.machukeitor.datoschillan.ui.inicio.InicioScreen
 import cl.machukeitor.datoschillan.ui.theme.Gradientes
 import cl.machukeitor.datoschillan.ui.theme.LocalEsTemaOscuro
@@ -68,6 +69,8 @@ fun AppNavegacion() {
                 composable(destino.ruta) {
                     if (destino == Destino.INICIO) {
                         InicioScreen(onIrAAire = { irA(Destino.AIRE) })
+                    } else if (destino == Destino.AIRE) {
+                        AireScreen()
                     } else {
                         // Marcador hasta que cada pantalla se migre a Compose
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
