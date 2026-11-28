@@ -20,14 +20,21 @@ class CalidadAireViewModel(private val repository: SincaRepository) : ViewModel(
     private val _estado = MutableStateFlow<CalidadAireState>(CalidadAireState.Loading)
     val estado: StateFlow<CalidadAireState> = _estado.asStateFlow()
 
+    private val _refrescando = MutableStateFlow(false)
+
+    /** True solo mientras una recarga (con contenido o error ya visible) consulta el repositorio. */
+    val refrescando: StateFlow<Boolean> = _refrescando.asStateFlow()
+
     init {
         cargarEstaciones()
     }
 
     fun cargarEstaciones() {
+        val recarga = _estado.value !is CalidadAireState.Loading
         if (_estado.value !is CalidadAireState.Success) {
             _estado.value = CalidadAireState.Loading
         }
+        _refrescando.value = recarga
         viewModelScope.launch {
             try {
                 val filtradas = repository.obtenerEstacionesChillan()
@@ -38,6 +45,8 @@ class CalidadAireViewModel(private val repository: SincaRepository) : ViewModel(
                 }
             } catch (e: Exception) {
                 _estado.value = CalidadAireState.Error(e.message ?: "Error al cargar datos")
+            } finally {
+                _refrescando.value = false
             }
         }
     }

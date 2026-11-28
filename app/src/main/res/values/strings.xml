@@ -34,5 +34,9 @@
     <string name="inicio_uf">UF</string>
     <string name="inicio_dolar">Dólar</string>
     <string name="inicio_utm">UTM</string>
+    <string name="aire_conteo">%1$d estación(es)</string>
+    <string name="aire_empresa">Empresa: %1$s</string>
+    <string name="aire_red">Red: %1$s</string>
+    <string name="aire_icap">ICAP: %1$d</string>
 </resources>
 

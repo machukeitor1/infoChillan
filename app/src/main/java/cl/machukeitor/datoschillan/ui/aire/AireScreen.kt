@@ -64,7 +64,7 @@ fun AireScreen(
     viewModel: CalidadAireViewModel = viewModel(factory = ViewModelFactory())
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    val refrescando = estado is CalidadAireState.Loading
+    val refrescando by viewModel.refrescando.collectAsStateWithLifecycle()
     val pull = rememberPullRefreshState(
         refreshing = refrescando,
         onRefresh = { viewModel.cargarEstaciones() }
@@ -89,6 +89,11 @@ internal fun AireContenido(estaciones: List<Station>, modifier: Modifier = Modif
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Text(
+            text = stringResource(R.string.aire_conteo, estaciones.size),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+        )
         estaciones.forEach { TarjetaEstacion(it) }
     }
 }
@@ -98,6 +103,16 @@ private fun TarjetaEstacion(estacion: Station) {
     TarjetaDato(estacion.nombre, Modifier.fillMaxWidth()) {
         Text(
             text = "${estacion.comuna} · ${estacion.region}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        )
+        Text(
+            text = stringResource(R.string.aire_empresa, estacion.empresa),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        )
+        Text(
+            text = stringResource(R.string.aire_red, estacion.red ?: estacion.calificacion),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
@@ -136,6 +151,13 @@ private fun FilaParametro(parametro: Parameter) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
+            fila?.icap?.let {
+                Text(
+                    text = stringResource(R.string.aire_icap, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+            }
         }
         ChipEstado(fila)
     }
@@ -161,13 +183,13 @@ private fun ChipEstado(fila: TableRow?) {
 private fun estacionEjemplo() = Station(
     nombre = "Chillán INIA", key = "k", latitud = -36.6, longitud = -72.1,
     comuna = "Chillán", red = null, region = "Región de Ñuble", regionIndex = 16,
-    calificacion = "", empresa = "",
+    calificacion = "", empresa = "INIA",
     realtime = listOf(
         Parameter(
             "PM25", "MP-2,5", "2026-11-28 10:00",
             TableRow(
                 "#2eae00", "bueno", 1, "2026-11-28 10:00", "PM25", null, 11.0,
-                "&micro;g&#8725;m<sup>3</sup>", null, null
+                "&micro;g&#8725;m<sup>3</sup>", 35, null
             )
         ),
         Parameter(

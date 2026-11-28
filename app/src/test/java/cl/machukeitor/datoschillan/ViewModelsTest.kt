@@ -5,6 +5,7 @@ import cl.machukeitor.datoschillan.data.repository.SincaRepository
 import cl.machukeitor.datoschillan.model.Station
 import cl.machukeitor.datoschillan.viewmodel.CalidadAireState
 import cl.machukeitor.datoschillan.viewmodel.CalidadAireViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -61,5 +62,44 @@ class ViewModelsTest {
         val estado = vm.estado.value
         assertTrue(estado is CalidadAireState.Error)
         assertEquals("No se encontraron estaciones para Chillán", (estado as CalidadAireState.Error).message)
+    }
+
+    @Test
+    fun `calidadAire refrescando solo durante una recarga`() {
+        val lista = listOf(station("Chillán INIA", "Chillán"))
+        var gate: CompletableDeferred<Unit>? = null
+        val repo = SincaRepository(object : SincaApi {
+            override suspend fun getEstaciones(): List<Station> {
+                gate?.await()
+                return lista
+            }
+        })
+        val vm = CalidadAireViewModel(repo)
+        assertTrue(vm.estado.value is CalidadAireState.Success)
+        assertEquals(false, vm.refrescando.value)
+
+        gate = CompletableDeferred()
+        vm.cargarEstaciones()
+        assertEquals(true, vm.refrescando.value)
+        assertTrue(vm.estado.value is CalidadAireState.Success)
+
+        gate?.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+    }
+
+    @Test
+    fun `calidadAire no marca refrescando en la primera carga`() {
+        val gate = CompletableDeferred<Unit>()
+        val repo = SincaRepository(object : SincaApi {
+            override suspend fun getEstaciones(): List<Station> {
+                gate.await()
+                return emptyList()
+            }
+        })
+        val vm = CalidadAireViewModel(repo)
+        assertTrue(vm.estado.value is CalidadAireState.Loading)
+        assertEquals(false, vm.refrescando.value)
+        gate.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
     }
 }
