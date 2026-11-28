@@ -11,4 +11,12 @@
     <string name="nav_aire">Aire</string>
     <string name="nav_sismos">Sismos</string>
     <string name="nav_clima">Clima</string>
+    <string name="uv_bajo">Bajo</string>
+    <string name="uv_moderado">Moderado</string>
+    <string name="uv_alto">Alto</string>
+    <string name="uv_muy_alto">Muy alto</string>
+    <string name="uv_extremo">Extremo</string>
+    <string name="actualizado_hace">Actualizado %1$s</string>
+    <string name="maxima_minima">Máx %1$d° · Mín %2$d°</string>
 </resources>
+

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
@@ -20,6 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.machukeitor.datoschillan.ui.theme.Gradientes
+import cl.machukeitor.datoschillan.ui.theme.LocalEsTemaOscuro
 
 @Composable
 fun AppNavegacion() {
@@ -29,7 +32,10 @@ fun AppNavegacion() {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                // surface oscuro es translúcido (blanco 7 %): usar base opaca
+                containerColor = if (LocalEsTemaOscuro.current) Color(0xFF151B31) else MaterialTheme.colorScheme.surface
+            ) {
                 Destino.values().forEach { destino ->
                     NavigationBarItem(
                         selected = jerarquia?.any { it.route == destino.ruta } == true,
@@ -66,3 +72,4 @@ fun AppNavegacion() {
         }
     }
 }
+
