@@ -1,11 +1,12 @@
 package cl.machukeitor.datoschillan.viewmodel
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.machukeitor.datoschillan.data.repository.FarmaciaRepository
 import cl.machukeitor.datoschillan.model.Farmacia
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 sealed class FarmaciaState {
@@ -16,23 +17,32 @@ sealed class FarmaciaState {
 
 class FarmaciaViewModel(private val repository: FarmaciaRepository) : ViewModel() {
 
-    private val _state = MutableLiveData<FarmaciaState>()
-    val state: LiveData<FarmaciaState> = _state
+    private val _estado = MutableStateFlow<FarmaciaState>(FarmaciaState.Loading)
+    val estado: StateFlow<FarmaciaState> = _estado.asStateFlow()
+
+    private val _refrescando = MutableStateFlow(false)
+
+    /** True solo mientras una recarga (con contenido ya visible) consulta el repositorio. */
+    val refrescando: StateFlow<Boolean> = _refrescando.asStateFlow()
 
     init {
         cargarFarmacias()
     }
 
     fun cargarFarmacias() {
-        if (_state.value !is FarmaciaState.Success) {
-            _state.value = FarmaciaState.Loading
+        val recarga = _estado.value is FarmaciaState.Success
+        if (!recarga) {
+            _estado.value = FarmaciaState.Loading
         }
+        _refrescando.value = recarga
         viewModelScope.launch {
             try {
                 val filtradas = repository.obtenerFarmaciasTurno()
-                _state.value = FarmaciaState.Success(filtradas)
+                _estado.value = FarmaciaState.Success(filtradas)
             } catch (e: Exception) {
-                _state.value = FarmaciaState.Error(e.message ?: "Error al cargar farmacias")
+                _estado.value = FarmaciaState.Error(e.message ?: "Error al cargar farmacias")
+            } finally {
+                _refrescando.value = false
             }
         }
     }

@@ -17,3 +17,9 @@ fun formatearPesos(valor: Double, decimales: Int = 0): String {
 
 fun formatearFechaCorta(fecha: LocalDate): String =
     DateTimeFormatter.ofPattern("EEE d MMM", LOCALE_CL).format(fecha).replace(".", "")
+
+/** "FARMACIA CRUZ VERDE" -> "Farmacia Cruz Verde". */
+fun capitalizarPalabras(texto: String): String =
+    texto.lowercase().split(" ").joinToString(" ") { palabra ->
+        palabra.replaceFirstChar { it.uppercase() }
+    }

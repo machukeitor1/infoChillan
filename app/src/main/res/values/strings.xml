@@ -38,5 +38,12 @@
     <string name="aire_empresa">Empresa: %1$s</string>
     <string name="aire_red">Red: %1$s</string>
     <string name="aire_icap">ICAP: %1$d</string>
+    <string name="farmacias_conteo">%1$d farmacias de turno hoy</string>
+    <string name="farmacias_horario">Horario: %1$s–%2$s</string>
+    <string name="farmacias_telefono">Tel: %1$s</string>
+    <string name="farmacias_llamar">Llamar</string>
+    <string name="farmacias_sin_telefono">Sin teléfono</string>
+    <string name="farmacias_mapa">Mapa</string>
+    <string name="farmacias_vacio">No hay farmacias de turno hoy en Chillán</string>
 </resources>
 

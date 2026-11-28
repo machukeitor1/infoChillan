@@ -1,6 +1,12 @@
 package cl.machukeitor.datoschillan
 
+import cl.machukeitor.datoschillan.api.FarmaciaApi
 import cl.machukeitor.datoschillan.api.SincaApi
+import cl.machukeitor.datoschillan.data.repository.FarmaciaRepository
+import cl.machukeitor.datoschillan.model.Farmacia
+import cl.machukeitor.datoschillan.ui.formato.capitalizarPalabras
+import cl.machukeitor.datoschillan.viewmodel.FarmaciaState
+import cl.machukeitor.datoschillan.viewmodel.FarmaciaViewModel
 import cl.machukeitor.datoschillan.data.repository.SincaRepository
 import cl.machukeitor.datoschillan.model.Station
 import cl.machukeitor.datoschillan.viewmodel.CalidadAireState
@@ -122,5 +128,76 @@ class ViewModelsTest {
 
         gate?.complete(Unit)
         assertEquals(false, vm.refrescando.value)
+    }
+
+    private fun farmacia(nombre: String, comuna: String) = Farmacia(
+        fecha = "", localId = "1", fkRegion = "", fkComuna = "", fkLocalidad = "",
+        localNombre = nombre, comunaNombre = comuna, localidadNombre = comuna,
+        localDireccion = "Dir 1", horaApertura = "09:00:00", horaCierre = "23:59:00",
+        localTelefono = "", localLat = "-36.6", localLng = "-72.1", funcionamientoDia = "lunes"
+    )
+
+    private fun repoFarmacia(lista: List<Farmacia>) = FarmaciaRepository(object : FarmaciaApi {
+        override suspend fun getLocalesTurnos(): List<Farmacia> = lista
+    })
+
+    @Test
+    fun `farmacias filtra Chillan y queda en Success`() {
+        val vm = FarmaciaViewModel(
+            repoFarmacia(listOf(farmacia("A", "CHILLÁN"), farmacia("B", "CONCEPCION")))
+        )
+        val estado = vm.estado.value
+        assertTrue(estado is FarmaciaState.Success)
+        assertEquals(1, (estado as FarmaciaState.Success).farmacias.size)
+    }
+
+    @Test
+    fun `farmacias refrescando solo durante una recarga`() {
+        var gate: CompletableDeferred<Unit>? = null
+        val repo = FarmaciaRepository(object : FarmaciaApi {
+            override suspend fun getLocalesTurnos(): List<Farmacia> {
+                gate?.await()
+                return listOf(farmacia("A", "CHILLAN"))
+            }
+        })
+        val vm = FarmaciaViewModel(repo)
+        assertTrue(vm.estado.value is FarmaciaState.Success)
+        assertEquals(false, vm.refrescando.value)
+
+        gate = CompletableDeferred()
+        vm.cargarFarmacias()
+        assertEquals(true, vm.refrescando.value)
+        assertTrue(vm.estado.value is FarmaciaState.Success)
+
+        gate?.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+    }
+
+    @Test
+    fun `farmacias reintento desde Error no marca refrescando`() {
+        var falla = true
+        var gate: CompletableDeferred<Unit>? = null
+        val repo = FarmaciaRepository(object : FarmaciaApi {
+            override suspend fun getLocalesTurnos(): List<Farmacia> {
+                gate?.await()
+                if (falla) throw RuntimeException("boom")
+                return emptyList()
+            }
+        })
+        val vm = FarmaciaViewModel(repo)
+        assertTrue(vm.estado.value is FarmaciaState.Error)
+
+        gate = CompletableDeferred()
+        vm.cargarFarmacias()
+        assertTrue(vm.estado.value is FarmaciaState.Loading)
+        assertEquals(false, vm.refrescando.value)
+        falla = false
+        gate?.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+    }
+
+    @Test
+    fun `capitalizarPalabras deja cada palabra con mayuscula inicial`() {
+        assertEquals("Farmacia Cruz Verde", capitalizarPalabras("FARMACIA CRUZ VERDE"))
     }
 }
