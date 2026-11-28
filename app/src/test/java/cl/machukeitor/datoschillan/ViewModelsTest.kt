@@ -1,15 +1,23 @@
 package cl.machukeitor.datoschillan
 
+import cl.machukeitor.datoschillan.api.ClimaApi
 import cl.machukeitor.datoschillan.api.FarmaciaApi
 import cl.machukeitor.datoschillan.api.SincaApi
 import cl.machukeitor.datoschillan.api.SismoApi
+import cl.machukeitor.datoschillan.data.repository.ClimaRepository
 import cl.machukeitor.datoschillan.data.repository.SismoRepository
+import cl.machukeitor.datoschillan.model.ClimaActual
+import cl.machukeitor.datoschillan.model.ClimaResponse
+import cl.machukeitor.datoschillan.model.Diario
 import cl.machukeitor.datoschillan.model.Sismo
+import cl.machukeitor.datoschillan.viewmodel.ClimaState
+import cl.machukeitor.datoschillan.viewmodel.ClimaViewModel
 import cl.machukeitor.datoschillan.viewmodel.SismoState
 import cl.machukeitor.datoschillan.viewmodel.SismoViewModel
 import cl.machukeitor.datoschillan.data.repository.FarmaciaRepository
 import cl.machukeitor.datoschillan.model.Farmacia
 import cl.machukeitor.datoschillan.ui.formato.capitalizarPalabras
+import cl.machukeitor.datoschillan.ui.formato.etiquetaDia
 import cl.machukeitor.datoschillan.viewmodel.FarmaciaState
 import cl.machukeitor.datoschillan.viewmodel.FarmaciaViewModel
 import cl.machukeitor.datoschillan.data.repository.SincaRepository
@@ -27,6 +35,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ViewModelsTest {
@@ -268,6 +277,92 @@ class ViewModelsTest {
         vm.cargarSismos(manual = true)
         assertEquals(false, vm.refrescando.value)
         assertTrue(vm.estado.value is SismoState.Success)
+    }
+
+    private fun respuestaClima(dias: Int = 7) = ClimaResponse(
+        current = ClimaActual(
+            temperatura = 20.5, humedad = 50, codigoClima = 0, velocidadViento = 10.0,
+            sensacionTermica = 19.0, precipitacion = 0.0, presion = 1015.0, direccionViento = 180,
+            tiempo = "2026-11-28T12:00", uv = 7.2, esDia = 1
+        ),
+        timezone = "America/Santiago",
+        diario = Diario(
+            fechas = List(dias) { LocalDate.of(2026, 11, 28).plusDays(it.toLong()).toString() },
+            codigos = List(dias) { 3 },
+            maximas = List(dias) { 28.0 },
+            minimas = List(dias) { 12.0 },
+            probLluvia = List(dias) { 10 },
+            uvMax = List(dias) { 8.0 }
+        )
+    )
+
+    private fun repoClima(respuesta: () -> ClimaResponse) = ClimaRepository(object : ClimaApi {
+        override suspend fun getClimaChillan(
+            lat: Double, lng: Double, current: String, daily: String,
+            dias: Int, timezone: String, language: String
+        ): ClimaResponse = respuesta()
+    })
+
+    @Test
+    fun `clima queda en Success con pronostico`() {
+        val vm = ClimaViewModel(repoClima { respuestaClima() })
+        val estado = vm.estado.value
+        assertTrue(estado is ClimaState.Success)
+        assertEquals(7, (estado as ClimaState.Success).clima.pronostico.size)
+    }
+
+    @Test
+    fun `clima refrescando solo en recarga manual y no en polling`() {
+        var gate: CompletableDeferred<Unit>? = null
+        val repo = ClimaRepository(object : ClimaApi {
+            override suspend fun getClimaChillan(
+                lat: Double, lng: Double, current: String, daily: String,
+                dias: Int, timezone: String, language: String
+            ): ClimaResponse {
+                gate?.await()
+                return respuestaClima()
+            }
+        })
+        val vm = ClimaViewModel(repo)
+        assertTrue(vm.estado.value is ClimaState.Success)
+        assertEquals(false, vm.refrescando.value)
+
+        // recarga estilo polling: no debe mostrar el spinner
+        gate = CompletableDeferred()
+        vm.cargarClima()
+        assertEquals(false, vm.refrescando.value)
+        assertTrue(vm.estado.value is ClimaState.Success)
+        gate.complete(Unit)
+
+        // pull manual
+        gate = CompletableDeferred()
+        vm.cargarClima(manual = true)
+        assertEquals(true, vm.refrescando.value)
+        assertTrue(vm.estado.value is ClimaState.Success)
+        gate.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+    }
+
+    @Test
+    fun `clima reintento desde Error no marca refrescando`() {
+        var falla = true
+        val vm = ClimaViewModel(repoClima {
+            if (falla) throw RuntimeException("boom")
+            respuestaClima()
+        })
+        assertTrue(vm.estado.value is ClimaState.Error)
+        falla = false
+        vm.cargarClima(manual = true)
+        assertEquals(false, vm.refrescando.value)
+        assertTrue(vm.estado.value is ClimaState.Success)
+    }
+
+    @Test
+    fun `etiquetaDia usa Hoy para hoy y abreviatura para el resto`() {
+        val hoy = LocalDate.of(2026, 11, 28)
+        assertEquals("Hoy", etiquetaDia(hoy, hoy, "Hoy"))
+        assertEquals("Dom", etiquetaDia(hoy.plusDays(1), hoy, "Hoy"))
+        assertEquals("Lun", etiquetaDia(hoy.plusDays(2), hoy, "Hoy"))
     }
 
     @Test

@@ -1,13 +1,14 @@
 package cl.machukeitor.datoschillan.viewmodel
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.machukeitor.datoschillan.data.repository.ClimaRepository
 import cl.machukeitor.datoschillan.model.Clima
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -19,8 +20,13 @@ sealed class ClimaState {
 
 class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
 
-    private val _state = MutableLiveData<ClimaState>()
-    val state: LiveData<ClimaState> = _state
+    private val _estado = MutableStateFlow<ClimaState>(ClimaState.Loading)
+    val estado: StateFlow<ClimaState> = _estado.asStateFlow()
+
+    private val _refrescando = MutableStateFlow(false)
+
+    /** True solo durante un pull-to-refresh del usuario; el polling no lo activa. */
+    val refrescando: StateFlow<Boolean> = _refrescando.asStateFlow()
 
     private var pollingJob: Job? = null
     private val intervaloActualizacion = 30_000L  // 30 segundos para datos más frescos
@@ -29,23 +35,27 @@ class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
         cargarClima()
     }
 
-    fun cargarClima() {
-        if (_state.value !is ClimaState.Success) {
-            _state.value = ClimaState.Loading
+    fun cargarClima(manual: Boolean = false) {
+        val recarga = _estado.value is ClimaState.Success
+        if (!recarga) {
+            _estado.value = ClimaState.Loading
         }
+        _refrescando.value = manual && recarga
         viewModelScope.launch {
             try {
                 val clima = repository.obtenerClimaChillan()
-                _state.value = ClimaState.Success(clima)
+                _estado.value = ClimaState.Success(clima)
             } catch (e: Exception) {
-                _state.value = ClimaState.Error(e.message ?: "Error al cargar clima")
+                _estado.value = ClimaState.Error(e.message ?: "Error al cargar clima")
+            } finally {
+                _refrescando.value = false
             }
         }
     }
 
     /**
      * Inicia polling automático.
-     * Debe llamarse desde onResume del Fragment: se pausa cuando no está visible.
+     * Debe llamarse desde la visibilidad de la pestaña: se pausa cuando no está visible.
      */
     fun iniciarPolling() {
         pollingJob?.cancel()

@@ -23,3 +23,10 @@ fun capitalizarPalabras(texto: String): String =
     texto.lowercase().split(" ").joinToString(" ") { palabra ->
         palabra.replaceFirstChar { it.uppercase() }
     }
+
+/** "Hoy" para la fecha de hoy; si no, el día abreviado en es-CL ("Sáb"). */
+fun etiquetaDia(fecha: LocalDate, hoy: LocalDate = LocalDate.now(), textoHoy: String = "Hoy"): String {
+    if (fecha == hoy) return textoHoy
+    val abreviado = DateTimeFormatter.ofPattern("EEE", LOCALE_CL).format(fecha).replace(".", "")
+    return abreviado.replaceFirstChar { it.uppercase() }
+}

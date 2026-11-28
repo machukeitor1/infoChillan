@@ -1,7 +1,6 @@
 package cl.machukeitor.datoschillan.ui.navegacion
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -12,7 +11,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -22,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.machukeitor.datoschillan.ui.aire.AireScreen
+import cl.machukeitor.datoschillan.ui.clima.ClimaScreen
 import cl.machukeitor.datoschillan.ui.farmacias.FarmaciasScreen
 import cl.machukeitor.datoschillan.ui.inicio.InicioScreen
 import cl.machukeitor.datoschillan.ui.sismos.SismosScreen
@@ -69,23 +68,15 @@ fun AppNavegacion() {
         ) {
             Destino.values().forEach { destino ->
                 composable(destino.ruta) {
-                    if (destino == Destino.INICIO) {
-                        InicioScreen(onIrAAire = { irA(Destino.AIRE) })
-                    } else if (destino == Destino.AIRE) {
-                        AireScreen()
-                    } else if (destino == Destino.FARMACIAS) {
-                        FarmaciasScreen()
-                    } else if (destino == Destino.SISMOS) {
-                        SismosScreen()
-                    } else {
-                        // Marcador hasta que cada pantalla se migre a Compose
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(destino.etiqueta))
-                        }
+                    when (destino) {
+                        Destino.INICIO -> InicioScreen(onIrAAire = { irA(Destino.AIRE) })
+                        Destino.AIRE -> AireScreen()
+                        Destino.FARMACIAS -> FarmaciasScreen()
+                        Destino.SISMOS -> SismosScreen()
+                        Destino.CLIMA -> ClimaScreen()
                     }
                 }
             }
         }
     }
 }
-

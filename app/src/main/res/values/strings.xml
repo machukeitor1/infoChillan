@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Datos Chillán</string>
-    <string name="subtitulo">Chillán · Datos en tiempo real</string>
     <string name="reintentar">Reintentar</string>
     <string name="cargando">Cargando…</string>
     <string name="sin_datos">Sin datos disponibles</string>
-    <string name="nav_calidad_aire">Calidad Aire</string>
     <string name="nav_farmacias">Farmacias</string>
     <string name="nav_inicio">Inicio</string>
     <string name="nav_aire">Aire</string>
@@ -16,7 +14,6 @@
     <string name="uv_alto">Alto</string>
     <string name="uv_muy_alto">Muy alto</string>
     <string name="uv_extremo">Extremo</string>
-    <string name="actualizado_hace">Actualizado %1$s</string>
     <string name="maxima_minima">Máx %1$d° · Mín %2$d°</string>
     <string name="saludo_manana">Buenos días, Chillán</string>
     <string name="saludo_tarde">Buenas tardes, Chillán</string>
@@ -52,5 +49,23 @@
     <string name="sismos_ubicacion">Ubicación: %1$s</string>
     <string name="sismos_profundidad">Profundidad: %1$d km</string>
     <string name="sismos_magnitud">Mag</string>
+    <string name="clima_actualizado">%1$s · Actualizado: %2$s</string>
+    <string name="clima_detalles">Detalles</string>
+    <string name="clima_sensacion">Sensación térmica</string>
+    <string name="clima_humedad">Humedad</string>
+    <string name="clima_viento">Viento</string>
+    <string name="clima_presion">Presión</string>
+    <string name="clima_precipitacion">Precipitación</string>
+    <string name="clima_uv_titulo">Índice UV</string>
+    <string name="clima_pronostico">Pronóstico 7 días</string>
+    <string name="clima_recomendacion">Recomendación</string>
+    <string name="clima_valor_grados">%1$s°C</string>
+    <string name="clima_valor_porcentaje">%1$s %%</string>
+    <string name="clima_valor_viento">%1$s km/h %2$s</string>
+    <string name="clima_valor_presion">%1$s hPa</string>
+    <string name="clima_valor_mm">%1$s mm</string>
+    <string name="clima_sin_dato">--</string>
+    <string name="clima_dia_hoy">Hoy</string>
+    <string name="clima_lluvia_prob">%1$d %%</string>
+    <string name="clima_uv_max">UV %1$d</string>
 </resources>
-

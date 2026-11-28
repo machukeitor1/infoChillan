@@ -1,3 +1,3 @@
--keep class cl.chillan.multidatos.model.** { *; }
+-keep class cl.machukeitor.datoschillan.model.** { *; }
 -keepattributes Signature
 -keepattributes *Annotation*
