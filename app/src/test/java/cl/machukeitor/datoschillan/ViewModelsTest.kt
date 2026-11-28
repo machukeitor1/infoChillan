@@ -102,4 +102,25 @@ class ViewModelsTest {
         gate.complete(Unit)
         assertEquals(false, vm.refrescando.value)
     }
+
+    @Test
+    fun `calidadAire reintento desde Error no marca refrescando`() {
+        var gate: CompletableDeferred<Unit>? = null
+        val repo = SincaRepository(object : SincaApi {
+            override suspend fun getEstaciones(): List<Station> {
+                gate?.await()
+                return emptyList()
+            }
+        })
+        val vm = CalidadAireViewModel(repo)
+        assertTrue(vm.estado.value is CalidadAireState.Error)
+
+        gate = CompletableDeferred()
+        vm.cargarEstaciones()
+        assertTrue(vm.estado.value is CalidadAireState.Loading)
+        assertEquals(false, vm.refrescando.value)
+
+        gate?.complete(Unit)
+        assertEquals(false, vm.refrescando.value)
+    }
 }

@@ -22,7 +22,7 @@ class CalidadAireViewModel(private val repository: SincaRepository) : ViewModel(
 
     private val _refrescando = MutableStateFlow(false)
 
-    /** True solo mientras una recarga (con contenido o error ya visible) consulta el repositorio. */
+    /** True solo mientras una recarga (con contenido ya visible) consulta el repositorio. */
     val refrescando: StateFlow<Boolean> = _refrescando.asStateFlow()
 
     init {
@@ -30,7 +30,7 @@ class CalidadAireViewModel(private val repository: SincaRepository) : ViewModel(
     }
 
     fun cargarEstaciones() {
-        val recarga = _estado.value !is CalidadAireState.Loading
+        val recarga = _estado.value is CalidadAireState.Success
         if (_estado.value !is CalidadAireState.Success) {
             _estado.value = CalidadAireState.Loading
         }
