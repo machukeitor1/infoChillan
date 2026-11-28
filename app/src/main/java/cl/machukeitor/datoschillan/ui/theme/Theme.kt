@@ -6,6 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -30,6 +32,9 @@ private val EsquemaOscuro = darkColorScheme(
     error = ErrorRojo
 )
 
+/** Indica si el tema activo es oscuro (lo provee [DatosChillanTheme]). */
+val LocalEsTemaOscuro = staticCompositionLocalOf { false }
+
 @Composable
 fun DatosChillanTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -49,5 +54,7 @@ fun DatosChillanTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colores, content = content)
+    CompositionLocalProvider(LocalEsTemaOscuro provides darkTheme) {
+        MaterialTheme(colorScheme = colores, content = content)
+    }
 }

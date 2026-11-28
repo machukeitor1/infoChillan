@@ -1,6 +1,5 @@
 package cl.machukeitor.datoschillan.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
@@ -22,7 +21,7 @@ object Gradientes {
     /** Fondo de pantalla: liso en claro, radial azul profundo en oscuro. */
     @Composable
     fun fondoPantalla(): Brush =
-        if (isSystemInDarkTheme()) {
+        if (LocalEsTemaOscuro.current) {
             Brush.radialGradient(listOf(FondoOscuroCentro, FondoOscuro))
         } else {
             val fondo = MaterialTheme.colorScheme.background
