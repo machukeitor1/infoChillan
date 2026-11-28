@@ -1,0 +1,3 @@
+-keep class cl.chillan.multidatos.model.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*

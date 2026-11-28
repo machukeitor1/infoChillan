@@ -1,0 +1,15 @@
+build/
+.gradle/
+.gradle-local/
+local.properties
+.idea/
+.vscode/
+.kilo/
+.claude/
+.superpowers/
+graphify-out/
+gradle-8.2-bin.zip
+local_truststore.jks
+gradle_cert.pem
+*.apk
+captures/

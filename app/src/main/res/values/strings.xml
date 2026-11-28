@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Datos Chillán</string>
+    <string name="subtitulo">Chillán · Datos en tiempo real</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="cargando">Cargando…</string>
+    <string name="sin_datos">Sin datos disponibles</string>
+    <string name="nav_calidad_aire">Calidad Aire</string>
+    <string name="nav_farmacias">Farmacias Turno</string>
+</resources>
