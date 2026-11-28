@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
@@ -22,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,24 +35,13 @@ import cl.machukeitor.datoschillan.model.Parameter
 import cl.machukeitor.datoschillan.model.Station
 import cl.machukeitor.datoschillan.model.TableRow
 import cl.machukeitor.datoschillan.ui.componentes.Cargando
+import cl.machukeitor.datoschillan.ui.componentes.ChipNivel
 import cl.machukeitor.datoschillan.ui.componentes.ErrorReintentar
 import cl.machukeitor.datoschillan.ui.componentes.TarjetaDato
 import cl.machukeitor.datoschillan.ui.theme.DatosChillanTheme
 import cl.machukeitor.datoschillan.ui.theme.Gradientes
 import cl.machukeitor.datoschillan.viewmodel.CalidadAireState
 import cl.machukeitor.datoschillan.viewmodel.CalidadAireViewModel
-
-private val COLOR_NEUTRO = Color(0xFF9E9E9E)
-
-/** Parsea el color hex de SINCA; si es inválido devuelve un gris neutro. */
-internal fun colorSinca(hex: String?): Color =
-    try {
-        Color(android.graphics.Color.parseColor(hex))
-    } catch (e: IllegalArgumentException) {
-        COLOR_NEUTRO
-    } catch (e: NullPointerException) {
-        COLOR_NEUTRO
-    }
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
@@ -167,17 +153,7 @@ private fun FilaParametro(parametro: Parameter) {
 private fun ChipEstado(fila: TableRow?) {
     val texto = fila?.status?.replaceFirstChar { it.uppercase() }
         ?: stringResource(R.string.inicio_sin_datos)
-    val fondo = if (fila != null) colorSinca(fila.color) else COLOR_NEUTRO
-    val colorTexto = if (fondo.luminance() > 0.5f) Color.Black else Color.White
-    Text(
-        text = texto,
-        color = colorTexto,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier
-            .background(fondo, RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-    )
+    ChipNivel(texto, fila?.color)
 }
 
 private fun estacionEjemplo() = Station(

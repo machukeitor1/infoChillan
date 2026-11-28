@@ -41,15 +41,16 @@ import cl.machukeitor.datoschillan.ui.componentes.MientrasVisible
 import cl.machukeitor.datoschillan.ui.componentes.TarjetaDato
 import cl.machukeitor.datoschillan.ui.theme.DatosChillanTheme
 import cl.machukeitor.datoschillan.ui.theme.Gradientes
+import cl.machukeitor.datoschillan.ui.theme.LocalEsTemaOscuro
 import cl.machukeitor.datoschillan.viewmodel.SismoState
 import cl.machukeitor.datoschillan.viewmodel.SismoViewModel
 import java.util.Locale
 
 /** Color de la magnitud según intensidad. */
-fun colorMagnitud(magnitud: Double): Color = when {
+fun colorMagnitud(magnitud: Double, oscuro: Boolean): Color = when {
     magnitud >= 4.0 -> Color(0xFFD32F2F)
     magnitud >= 3.5 -> Color(0xFFF57C00)
-    magnitud >= 3.0 -> Color(0xFFFBC02D)
+    magnitud >= 3.0 -> if (oscuro) Color(0xFFFBC02D) else Color(0xFFB28704)
     else -> Color(0xFF388E3C)
 }
 
@@ -120,7 +121,7 @@ internal fun SismosContenido(cercanos: List<Sismo>, total: Int, modifier: Modifi
 @Composable
 private fun TarjetaSismo(sismo: Sismo) {
     val magnitud = sismo.magnitudDouble()
-    val color = colorMagnitud(magnitud)
+    val color = colorMagnitud(magnitud, LocalEsTemaOscuro.current)
     val lugar = SismoDomain.extraerLugar(sismo.refGeografica)
     val distancia = SismoDomain.calcularDistanciaReal(sismo.refGeografica)
     val secundario = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)

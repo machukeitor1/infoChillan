@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 object Gradientes {
-    val dia: Brush = Brush.linearGradient(listOf(Color(0xFFFF8A3D), Color(0xFFFF3D77)))
+    val dia: Brush = Brush.linearGradient(listOf(Color(0xFFB93A0A), Color(0xFFBE185D)))
     val noche: Brush = Brush.linearGradient(listOf(Color(0xFF3A4BB8), Color(0xFF7B3FE4)))
     val uv: Brush = Brush.horizontalGradient(
         listOf(

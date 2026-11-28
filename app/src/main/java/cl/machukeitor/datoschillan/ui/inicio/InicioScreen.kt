@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,6 +54,7 @@ import cl.machukeitor.datoschillan.model.Indicadores
 import cl.machukeitor.datoschillan.model.PronosticoDia
 import cl.machukeitor.datoschillan.model.tipoClima
 import cl.machukeitor.datoschillan.ui.componentes.BarraUv
+import cl.machukeitor.datoschillan.ui.componentes.ChipNivel
 import cl.machukeitor.datoschillan.ui.componentes.IconoClima
 import cl.machukeitor.datoschillan.ui.componentes.TarjetaClimaHero
 import cl.machukeitor.datoschillan.ui.componentes.TarjetaDato
@@ -217,14 +219,7 @@ private fun TarjetaAire(aire: EstadoTarjeta<ResumenAire?>, onIrAAire: () -> Unit
                     Text(stringResource(R.string.inicio_sin_datos), color = MaterialTheme.colorScheme.onSurface)
                 } else {
                     val colorTexto = MaterialTheme.colorScheme.onSurface
-                    val color = runCatching { Color(android.graphics.Color.parseColor(r.colorHex)) }
-                        .getOrDefault(colorTexto)
-                    Text(
-                        text = r.nivel,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = color
-                    )
+                    ChipNivel(r.nivel, r.colorHex)
                     if (r.valor != null) {
                         Text(
                             text = "${r.valor.roundToInt()} ${r.unidad}",
@@ -290,8 +285,10 @@ private fun TarjetaFeriado(feriado: EstadoTarjeta<FeriadoProximo?>) {
                 } else {
                     val cuando = if (f.diasRestantes == 0L) {
                         stringResource(R.string.feriado_hoy)
+                    } else if (f.diasRestantes == 1L) {
+                        stringResource(R.string.feriado_manana)
                     } else {
-                        stringResource(R.string.feriado_en_dias, f.diasRestantes.toInt())
+                        pluralStringResource(R.plurals.feriado_en_dias, f.diasRestantes.toInt(), f.diasRestantes.toInt())
                     }
                     val fecha = DateTimeFormatter.ofPattern("d MMM", LOCALE_CL)
                         .format(f.feriado.fecha).replace(".", "")

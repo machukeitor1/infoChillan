@@ -29,7 +29,8 @@ private val EsquemaOscuro = darkColorScheme(
     surface = SuperficieOscura,
     onBackground = TextoOscuro,
     onSurface = TextoOscuro,
-    error = ErrorRojo
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005)
 )
 
 /** Indica si el tema activo es oscuro (lo provee [DatosChillanTheme]). */
