@@ -27,7 +27,8 @@ class ClimaRepository(private val api: ClimaApi) {
             diaNoche = climaActual.obtenerIndicadorDiaNoche(),
             uv = climaActual.uv,
             esDeDia = climaActual.esDia != 0,
-            pronostico = armarPronostico(response.diario)
+            pronostico = armarPronostico(response.diario),
+            codigoActual = climaActual.codigoClima
         )
     }
 
@@ -49,3 +50,4 @@ class ClimaRepository(private val api: ClimaApi) {
         }
     }
 }
+

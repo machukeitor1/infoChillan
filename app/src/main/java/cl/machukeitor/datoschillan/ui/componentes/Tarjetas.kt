@@ -112,7 +112,7 @@ fun TarjetaClimaHero(clima: Clima, modifier: Modifier = Modifier) {
             }
         }
         IconoClima(
-            tipo = tipoClima(hoy?.codigo ?: 0),
+            tipo = tipoClima(clima.codigoActual),
             esDeDia = clima.esDeDia,
             modifier = Modifier.size(72.dp),
             tint = Color.White
@@ -150,3 +150,4 @@ private fun TarjetasClaroPreview() = MuestraComponentes(oscuro = false)
 @Preview(showBackground = true, backgroundColor = 0xFF0E1324, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun TarjetasOscuroPreview() = MuestraComponentes(oscuro = true)
+

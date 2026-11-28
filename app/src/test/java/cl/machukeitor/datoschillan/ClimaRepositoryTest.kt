@@ -18,10 +18,10 @@ import java.time.LocalDate
 
 class ClimaRepositoryTest {
 
-    private fun actual(uv: Double? = null, esDia: Int? = null) = ClimaActual(
+    private fun actual(uv: Double? = null, esDia: Int? = null, codigo: Int = 0) = ClimaActual(
         temperatura = 20.5,
         humedad = 50,
-        codigoClima = 0,
+        codigoClima = codigo,
         velocidadViento = 10.0,
         sensacionTermica = 19.0,
         precipitacion = 0.0,
@@ -87,6 +87,12 @@ class ClimaRepositoryTest {
     }
 
     @Test
+    fun `codigoActual viene del current`() = runBlocking {
+        val clima = repo(ClimaResponse(actual(codigo = 61), "x", diario())).obtenerClimaChillan()
+        assertEquals(61, clima.codigoActual)
+    }
+
+    @Test
     fun `tipoClima mapea codigos WMO`() {
         assertEquals(TipoClima.DESPEJADO, tipoClima(0))
         listOf(1, 2).forEach { assertEquals(TipoClima.PARCIAL, tipoClima(it)) }
@@ -108,3 +114,5 @@ class ClimaRepositoryTest {
         assertEquals(NivelUv.EXTREMO, nivelUv(11.0))
     }
 }
+
+

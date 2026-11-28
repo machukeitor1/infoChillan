@@ -172,5 +172,7 @@ data class Clima(
     val diaNoche: String,
     val uv: Double? = null,
     val esDeDia: Boolean = true,
-    val pronostico: List<PronosticoDia> = emptyList()
+    val pronostico: List<PronosticoDia> = emptyList(),
+    val codigoActual: Int = 0
 )
+
